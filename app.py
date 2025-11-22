@@ -26,6 +26,8 @@ from werkzeug.security import generate_password_hash, check_password_hash
 """esta importacion nos permite trabajar con elementos de el sistema para ciertas
 funciones de  la pagina""" 
 import os
+#libreria para obtener la ip local del usuario
+import socket
 
 app=Flask(__name__)
 """asicna a la palabra app la instancia de flask instancia que permite
@@ -36,11 +38,34 @@ para asi asegurar su seguridad y privacidad"""
 
 @app.route("/")
 def index():
-    session.clear()
     return render_template("index.html")
 """al una persona intentar acceder a nuestra pagina esto crea una solicitud y 
 ante esta solicitud retornamos una ruta para que el navegador de esta persona la dirija
 hacia nuestro index que es nuestra menu de inicio"""
+
+def guardar_ip(correo): #funcion para guardar la ip del usuario
+    ip_local = socket.gethostbyname(socket.gethostname()) #se obtiene la ip local del usuario
+    db=conectar() #se conecta a la base de datos
+    cursor=db.cursor(cursor_factory=psycopg2.extras.RealDictCursor) #se crea un cursor
+    cursor.execute('SELECT ip_usuario FROM "USUARIOS" WHERE correo_usuario = %s', (correo,))
+    ip=cursor.fetchone() #se obtiene la ip registrada en la base de datos
+    if check_password_hash(ip["ip_usuario"], ip_local)==False:
+        """se verifica si la ip guardada en la base de datos es diferente a la ip actual"""
+        ip_local=generate_password_hash(ip_local) #se encripta la ip local
+        cursor.execute('UPDATE "USUARIOS" SET ip_usuario = %s WHERE correo_usuario = %s', (ip_local, correo))
+        """se actualiza la ip en la base de datos"""
+        db.commit() #se guardan los cambios
+        db.close() #se cierra la base de datos
+        cursor.close() #se cierra el cursor
+        codigo=correo_validacion(correo) #se envia un correo de verificacion
+        if codigo:
+            session["codigo_verificacion"]=str(codigo)
+            session["correo_usuario"]=correo
+            return redirect(url_for("mandar_codigo"))
+        flash("No se pudo enviar el codigo, intente despues", "danger")
+        return redirect(url_for("mandar_codigo"))
+    session["correo_usuario"]=correo
+    return redirect(url_for("inicio"))
 
 def conectar(): #creamos una funcion para conectarnos con la base de datos
     try:
@@ -126,8 +151,7 @@ def registrarse(): #creamos la funcion para guardar los datos ingresados en el f
         except EmailNotValidError:
             flash("Email no valido", "danger")
             return redirect(url_for("registrar_usuario"))
-        """en caso tal que el email no sea valido se retornara al usuario a el formulario
-        de registro y se le notificara de esto"""
+        """en caso tal que el email no sea valido se retornara al usuario a el formulario de registro y se le notificara de esto"""
     return "error"#en caso tal el metodo del formulario no sea post entonces retornara error
 
 """esta es la seccion de rutas y funciones de el codigo, aqui se declaran ciertas rutas 
