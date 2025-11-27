@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        {% include "head.html" %}
+        <script src="{{ url_for('static', filename='tinymce/tinymce.min.js') }}"></script>
+        <script defer src="{{ url_for('static', filename='function.js') }}"></script>
+        <title>Editor de texto</title>
+    </head>
+    <body>
+        <form id="formulario" class="formulario">
+            <textarea id="editor">Este es un editor genial.</textarea>
+            <button type="submit">Enviar</button>
+        </form>
+        {% include "registrarse/footer_inicio.html" %}
+    </body>
+</html>

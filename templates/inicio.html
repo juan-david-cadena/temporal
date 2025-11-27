@@ -9,6 +9,7 @@
         {% include "header.html" %}
         <h1>Hi {{ session["usuario"]["nombre_usuario"] }}</h1>
     </div>
+    <a href="{{ url_for('crear.html') }}">prueba creacion de historias</a>
     {% include "registrarse/footer_inicio.html" %}
 </body>
 {% include 'scripts.html' %}

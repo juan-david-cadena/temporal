@@ -281,6 +281,11 @@ def actualizar_sesion(correo):
     session['usuario']=usuario_
     db.close()
     cursor.close()
+
+@app.route('/prueba')
+def salto():
+    return render_template('crear.html')
+
     
 
 if __name__=="__main__":
